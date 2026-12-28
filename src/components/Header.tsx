@@ -5,31 +5,17 @@ import { randomPuzzle } from "../mockData";
 import { isSolved } from "../gameReducer";
 import Modal from './Popup';
 import HelpDemo from './HelpDemo';
+import ModeScreen from './ModeScreen';
+import { recall, remember } from '../storage';
 
-// Remembers, in this browser only, that the instructions have been shown.
-// Storage can be blocked, in which case they just show again next time.
 const HELP_SEEN = 'polyomino-help-seen';
-
-const hasSeenHelp = (): boolean => {
-  try {
-    return localStorage.getItem(HELP_SEEN) !== null;
-  } catch {
-    return false;
-  }
-};
-
-const rememberHelp = () => {
-  try {
-    localStorage.setItem(HELP_SEEN, '1');
-  } catch {
-    // Nothing to do: see above.
-  }
-};
 
 const Header: React.FC = () => {
   const { state, dispatch } = useGame();
-  const [showModal, setShowModal] = useState(() => !hasSeenHelp());
+  const [showModal, setShowModal] = useState(() => recall(HELP_SEEN) === null);
   const [intro, setIntro] = useState(showModal); // shown before the first puzzle
+
+  const [showModes, setShowModes] = useState(false);
 
   const checkSolution = () => {
     if (isSolved(state.occupiedCells, state.solutionBoard)) {
@@ -59,16 +45,18 @@ const Header: React.FC = () => {
             <button className="skip" onClick={startNewPuzzle}>Skip</button>
           </>
         )}
+        <button className="mode-btn" onClick={() => setShowModes(true)}>Mode</button>
         <button className="help-btn" onClick={() => setShowModal(true)}>Help</button>
       </div>
     </header>
+      {showModes && <ModeScreen onClose={() => setShowModes(false)} />}
       {showModal && (
         <Modal
           label="How to play"
           closeLabel={intro ? 'Skip' : undefined}
           instant={intro}
           onClose={() => {
-            rememberHelp();
+            remember(HELP_SEEN, '1');
             setShowModal(false);
             setIntro(false);
           }}
@@ -76,13 +64,16 @@ const Header: React.FC = () => {
           {close => (
             <>
               <h2>How to play</h2>
-              <HelpDemo />
+              <HelpDemo rotation={state.mode.rotation} />
               <ul className="tips">
                 <li>Arrange the tiles so every row and column spells a word.</li>
-                <li>Drag a tile to move it. Tap it to rotate.</li>
+                <li>Drag a tile to move it.{state.mode.rotation && ' Tap it to rotate.'}</li>
                 <li>Leave tiles anywhere in the open space while you think.</li>
-                <li>Stuck? Tap a bar beside the board, or an empty space, for a clue.</li>
+                {state.mode.clues && (
+                  <li>Stuck? Tap a bar beside the board, or an empty space, for a clue.</li>
+                )}
                 <li>Press Check when the board is full.</li>
+                <li>Press Mode to turn clues or rotation on or off.</li>
               </ul>
               {intro && <button className="play-again" onClick={close}>Start puzzle</button>}
             </>

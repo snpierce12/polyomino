@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useReducer, ReactNode } from 'react';
 import { randomPuzzle } from './mockData';
+import { recallMode } from './modes';
 import { gameReducer, initialState, GameState, GameAction } from './gameReducer';
 
 interface GameContextType {
@@ -10,7 +11,7 @@ interface GameContextType {
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
-  const [state, dispatch] = useReducer(gameReducer, initialState);
+  const [state, dispatch] = useReducer(gameReducer, initialState, initial => ({ ...initial, mode: recallMode() }));
 
   useEffect(() => {
     dispatch({ type: 'NEW_PUZZLE', gameKey: randomPuzzle(initialState.gameKey) });

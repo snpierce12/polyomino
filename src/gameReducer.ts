@@ -3,6 +3,7 @@ import { MockData } from './mockData';
 import { boundingSize, getAbsoluteCells, cellKey, rotateCells } from './pieceGeometry';
 import { GRID_SIZE } from './constants';
 import { jitter } from './looseLayout';
+import { DEFAULT_MODE, Mode } from './modes';
 
 export type GameStatus = 'idle' | 'playing' | 'finished';
 
@@ -20,6 +21,7 @@ export interface PieceState {
 }
 
 export interface GameState {
+  mode: Mode;
   status: GameStatus;
   gameKey: number; // index of the current puzzle; -1 before the first
   solutionBoard: Board;
@@ -36,7 +38,8 @@ export type GameAction =
   | { type: 'WIN' }
   | { type: 'BUZZ_START' }
   | { type: 'BUZZ_END' }
-  | { type: 'SELECT_CLUE'; line: number | null };
+  | { type: 'SELECT_CLUE'; line: number | null }
+  | { type: 'SET_MODE'; mode: Mode };
 
 export const rotationOf = (turns: number): Rotation => ((turns % 4) * 90) as Rotation;
 
@@ -114,6 +117,7 @@ export function nearestPlacement(
 }
 
 export const initialState: GameState = {
+  mode: DEFAULT_MODE,
   status: 'idle',
   gameKey: -1,
   solutionBoard: new Map(),
@@ -123,21 +127,20 @@ export const initialState: GameState = {
   clueLine: null,
 };
 
-// Tiles start at mixed angles. The angle comes from the tile's id, so a given
+// With rotation on, tiles start at mixed angles. The angle comes from the tile's id, so a given
 // puzzle always starts the same way for everyone.
 export const startingTurns = (piece: Piece): number =>
   piece.cells.length === 1 ? 0 : Math.floor(((jitter(piece.id + 'turn') + 1) / 2) * 4) % 4;
 
-function newPuzzleState(gameKey: number): GameState {
+function newPuzzleState(gameKey: number, mode: Mode): GameState {
   const mockData = MockData(gameKey);
-  const pieces: PieceState[] = mockData.mockPieces.map(piece => ({
-    piece,
-    turns: startingTurns(piece),
-    rotation: rotationOf(startingTurns(piece)),
-    location: { kind: 'loose', at: null },
-  }));
+  const pieces = mockData.mockPieces.map((piece): PieceState => {
+    const turns = mode.rotation ? startingTurns(piece) : 0;
+    return { piece, turns, rotation: rotationOf(turns), location: { kind: 'loose', at: null } };
+  });
 
   return {
+    mode,
     status: 'playing',
     gameKey,
     solutionBoard: mockData.mockSolutionBoard,
@@ -151,7 +154,16 @@ function newPuzzleState(gameKey: number): GameState {
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'NEW_PUZZLE':
-      return newPuzzleState(action.gameKey);
+      return newPuzzleState(action.gameKey, state.mode);
+    case 'SET_MODE': {
+      const { mode } = action;
+      // Tiles need new starting angles if rotation changed, so the puzzle
+      // starts over. A solved board is left alone until the next puzzle.
+      if (state.status === 'playing' && mode.rotation !== state.mode.rotation) {
+        return newPuzzleState(state.gameKey, mode);
+      }
+      return { ...state, mode, clueLine: mode.clues ? state.clueLine : null };
+    }
     case 'MOVE_PIECE': {
       const pieces = state.pieces.map(p =>
         p.piece.id === action.pieceId ? { ...p, location: action.location } : p

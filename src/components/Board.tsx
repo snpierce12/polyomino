@@ -13,6 +13,7 @@ interface BoardProps {
 const Board: React.FC<BoardProps> = ({ left, top, target }) => {
   const { state, dispatch } = useGame();
   const line = state.clueLine;
+  const { clues } = state.mode;
   const [animationFinished, setAnimationFinished] = useState(false);
 
   useEffect(() => {
@@ -45,8 +46,8 @@ const Board: React.FC<BoardProps> = ({ left, top, target }) => {
     return (
       <div
         key={key}
-        className={`cell ${inLine ? 'in-line' : ''} ${target.has(key) ? 'target' : ''}`}
-        onClick={() => tapSpace(row, col)}
+        className={`cell ${clues ? 'has-clue' : ''} ${inLine ? 'in-line' : ''} ${target.has(key) ? 'target' : ''}`}
+        onClick={clues ? () => tapSpace(row, col) : undefined}
       />
     );
   });
@@ -75,7 +76,7 @@ const Board: React.FC<BoardProps> = ({ left, top, target }) => {
         />
       )}
       {cells}
-      {edges}
+      {clues && edges}
     </div>
   );
 };

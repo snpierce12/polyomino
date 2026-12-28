@@ -56,6 +56,11 @@
   color: #6a6e78;
 }
 
+/* Tapping a space picks its row or column. */
+.cell.has-clue {
+  cursor: pointer;
+}
+
 /* Bars along the board's top and left edges. The tap area is much larger than
    the bar that shows. */
 .board-grid .line-edge {

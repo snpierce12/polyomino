@@ -64,3 +64,18 @@ a {
         font-size: 13px;
     }
 }
+
+@media (max-width: 370px) {
+    .header-container a {
+        font-size: 16px;
+    }
+
+    .controls {
+        gap: 4px;
+    }
+
+    .controls button {
+        padding: 0 7px;
+        font-size: 12px;
+    }
+}

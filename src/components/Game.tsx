@@ -15,7 +15,7 @@ const Game: React.FC = () => {
 
   return (
     <div className="puzzle-container">
-      <ClueBar />
+      {state.mode.clues && <ClueBar />}
       <Stage />
     </div>
   );

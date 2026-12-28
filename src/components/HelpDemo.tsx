@@ -10,11 +10,18 @@ const BOARD = { left: 10, top: 15 };
 // The loop: an upside-down tile is tapped twice to turn it, then dragged in.
 // `turns` only ever counts up, so the tile always spins the same way.
 const STEPS = [
-  { turns: 3, placed: false, caption: '' },
-  { turns: 4, placed: false, caption: 'Tap to rotate' },
-  { turns: 5, placed: false, caption: 'Tap to rotate' },
-  { turns: 5, placed: true, caption: 'Drag to place' },
-  { turns: 5, placed: true, caption: 'Every line spells a word' },
+  { turns: 3, placed: false, finger: '', caption: '' },
+  { turns: 4, placed: false, finger: 'tap', caption: 'Tap to rotate' },
+  { turns: 5, placed: false, finger: 'tap', caption: 'Tap to rotate' },
+  { turns: 5, placed: true, finger: 'hold', caption: 'Drag to place' },
+  { turns: 5, placed: true, finger: '', caption: 'Every line spells a word' },
+];
+
+// Without rotation, the tile is already the right way round.
+const STEPS_NO_ROTATION = [
+  { turns: 1, placed: false, finger: '', caption: '' },
+  { turns: 1, placed: true, finger: 'hold', caption: 'Drag to place' },
+  { turns: 1, placed: true, finger: '', caption: 'Every line spells a word' },
 ];
 
 const tile = (id: string, cells: CellOffset[], turns: number): PieceState => ({
@@ -25,7 +32,7 @@ const tile = (id: string, cells: CellOffset[], turns: number): PieceState => ({
 });
 
 // A looping two-by-two puzzle, made from the real tiles.
-const HelpDemo: React.FC = () => {
+const HelpDemo: React.FC<{ rotation: boolean }> = ({ rotation }) => {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -33,9 +40,9 @@ const HelpDemo: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const step = tick % STEPS.length;
-  const { placed, caption } = STEPS[step];
-  const turns = Math.floor(tick / STEPS.length) * 4 + STEPS[step].turns;
+  const steps = rotation ? STEPS : STEPS_NO_ROTATION;
+  const { placed, finger, caption, ...step } = steps[tick % steps.length];
+  const turns = step.turns + (rotation ? Math.floor(tick / steps.length) * 4 : 0);
   const center = placed
     ? { x: BOARD.left + CELL * 1.5, y: BOARD.top + CELL }
     : { x: 215, y: BOARD.top + CELL };
@@ -62,7 +69,7 @@ const HelpDemo: React.FC = () => {
       />
       <div className="demo-finger" style={{ transform: `translate(${center.x}px, ${center.y}px)` }}>
         {/* A new key restarts the press for every tap. */}
-        <div key={tick} className={step === 1 || step === 2 ? 'tap' : step === 3 ? 'hold' : ''} />
+        <div key={tick} className={finger} />
       </div>
       <div className="demo-caption">{caption}</div>
     </div>

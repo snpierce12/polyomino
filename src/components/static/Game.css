@@ -80,7 +80,6 @@
 
 .cell {
   position: relative;
-  cursor: pointer;
   margin: calc(var(--cell) * 0.05); /* a little smaller than a tile, so none shows around one */
   border-radius: calc(var(--cell) * 0.17);
   background-color: var(--space);

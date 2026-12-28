@@ -13,6 +13,14 @@ const SNAP_REACH = 0.75;
 // A turn on the board may shift the tile this far (in cells) to fit.
 const TURN_REACH = 1.5;
 
+// A small shake of the head, for a tile that can't turn.
+const shake = (el: HTMLElement) => {
+  el.querySelector('.piece-pop')?.animate(
+    [0, -7, 6, -4, 2, 0].map(deg => ({ transform: `rotate(${deg}deg)` })),
+    { duration: 320, easing: 'ease-out' }
+  );
+};
+
 interface DragState {
   pieceId: string;
   pointerId: number;
@@ -66,6 +74,10 @@ export function useDragPiece({ stageRef, layout, looseCircles }: DragOptions) {
   const turn = (pieceId: string, el: HTMLElement) => {
     const held = find(pieceId);
     if (!held) return;
+    if (!state.mode.rotation) {
+      shake(el);
+      return;
+    }
     if (held.location.kind === 'loose') {
       dispatch({ type: 'ROTATE_PIECE', pieceId });
       return;
@@ -78,11 +90,7 @@ export function useDragPiece({ stageRef, layout, looseCircles }: DragOptions) {
     if (pos) {
       dispatch({ type: 'ROTATE_PIECE', pieceId, pos });
     } else {
-      // No room: a small shake of the head.
-      el.querySelector('.piece-pop')?.animate(
-        [0, -7, 6, -4, 2, 0].map(deg => ({ transform: `rotate(${deg}deg)` })),
-        { duration: 320, easing: 'ease-out' }
-      );
+      shake(el); // no room
     }
   };
 
