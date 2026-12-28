@@ -1,13 +1,15 @@
 :root {
   --page: #ffffff;
   --teal: #b5eef1; /* start screen; a lighter version of the logo's aqua */
-  --board: #cdd0d7;
-  --space: #eceef2; /* empty board spaces */
+
+  /* The only greys. Please reuse these rather than adding more. */
+  --ink: #40444e; /* text, tile and board borders in the game; full screens use black */
+  --board: #cdd0d7; /* the board, and every thin line */
+  --space: #eceef2; /* empty board spaces, and buttons under the pointer */
   --target: #a3a7b0; /* where a held tile will land */
+
   --highlight: #ffecb3; /* chosen row or column */
   --highlight-space: #fff8e3;
-  --ink: #1d1f27;
-  --tile-line: #40444e; /* tile letters, tile borders and the board's border */
 
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -66,10 +68,10 @@ button {
   transition: background-color 0.2s;
   font-weight: 700;
   color: white;
-  background-color: var(--ink);
+  background-color: black; /* like the logo's lines */
 }
 button:hover {
-  background-color: color-mix(in oklab, var(--ink), white 15%);
+  background-color: color-mix(in oklab, black, white 25%);
 }
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;

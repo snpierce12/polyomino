@@ -45,6 +45,7 @@ const Header: React.FC = () => {
             <button className="skip" onClick={startNewPuzzle}>Skip</button>
           </>
         )}
+        <span className="divider" />
         <button className="mode-btn" onClick={() => setShowModes(true)}>Mode</button>
         <button className="help-btn" onClick={() => setShowModal(true)}>Help</button>
       </div>

@@ -73,7 +73,7 @@
   box-sizing: content-box;
   margin: -8px;
   padding: 6px;
-  border: 2px solid var(--tile-line);
+  border: 2px solid var(--ink);
   border-radius: calc(var(--cell) * 0.17 + 8px);
   background-color: var(--board);
 }
@@ -147,7 +147,7 @@
   font-size: calc(var(--cell) * 0.42);
   line-height: 1;
   font-weight: bold;
-  color: var(--tile-line);
+  color: var(--ink);
   text-transform: uppercase;
   transition: transform 0.25s var(--glide);
   user-select: none;

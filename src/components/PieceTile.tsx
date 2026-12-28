@@ -69,7 +69,7 @@ const PieceTile: React.FC<PieceTileProps> = ({
         >
           <svg viewBox={`0 0 ${cols} ${rows}`} strokeLinejoin="round">
             <path className="piece-hit" d={path} strokeWidth={CORNER * 2 + 1 - BODY} />
-            <path d={path} style={{ fill: 'var(--tile-line)', stroke: 'var(--tile-line)' }} strokeWidth={CORNER * 2} />
+            <path d={path} style={{ fill: 'var(--ink)', stroke: 'var(--ink)' }} strokeWidth={CORNER * 2} />
             <path d={path} fill={color} stroke={color} strokeWidth={(CORNER - BORDER) * 2} />
           </svg>
           {cells.map((q, i) => (

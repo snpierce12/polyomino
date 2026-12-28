@@ -15,7 +15,16 @@
 
 .controls {
     display: flex;
+    align-items: center;
     gap: 8px;
+}
+
+/* Separates the puzzle's own controls from Mode and Help. */
+.divider {
+    width: 2px;
+    height: 24px;
+    margin: 0 4px;
+    background: var(--board);
 }
 
 .controls button {
@@ -25,9 +34,9 @@
     font-weight: 600;
     white-space: nowrap;
     text-align: center;
-    color: #4a4d55;
+    color: var(--ink);
     background-color: var(--page);
-    border: 1px solid #d5d8de;
+    border: 1px solid var(--board);
     border-radius: 10px;
 }
 
@@ -41,7 +50,7 @@ a {
 }
 
 .controls button:hover {
-    background-color: #f4f5f7;
+    background-color: var(--space);
 }
 
 @media (max-width: 600px) {
@@ -58,6 +67,10 @@ a {
         gap: 6px;
     }
 
+    .divider {
+        margin: 0 2px;
+    }
+
     .controls button {
         height: 34px;
         padding: 0 10px;
@@ -72,6 +85,10 @@ a {
 
     .controls {
         gap: 4px;
+    }
+
+    .divider {
+        margin: 0;
     }
 
     .controls button {
