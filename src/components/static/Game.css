@@ -1,192 +1,161 @@
 @keyframes shake {
-  0%   { transform: translate(0, 0) rotate(0deg); }
-  10%  { transform: translate(-5px, -5px) rotate(-1deg); }
-  20%  { transform: translate(5px, 5px) rotate(1deg); }
-  30%  { transform: translate(-5px, 5px) rotate(0deg); }
-  40%  { transform: translate(5px, -5px) rotate(1deg); }
-  50%  { transform: translate(-5px, -5px) rotate(-1deg); }
-  60%  { transform: translate(5px, 5px) rotate(0deg); }
-  70%  { transform: translate(-5px, 5px) rotate(1deg); }
-  80%  { transform: translate(5px, -5px) rotate(-1deg); }
-  90%  { transform: translate(-5px, -5px) rotate(0deg); }
-  100% { transform: translate(0, 0) rotate(0deg); }
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px) rotate(-0.4deg); }
+  45% { transform: translateX(7px) rotate(0.3deg); }
+  70% { transform: translateX(-4px); }
+  88% { transform: translateX(2px); }
 }
 
 @keyframes glow {
-  0%   { box-shadow: 0 0 0px #f41515; }
-  50%  { box-shadow: 0 0 50px 20px #f41515; }
-  100% { box-shadow: 0 0 0px #f41515; }
+  50% { box-shadow: 0 0 36px 8px #f41515; }
 }
 
-.buzz {
-  animation: shake 0.8s ease-in-out, glow 0.8s ease-in-out;
-  /* animation-fill-mode: forwards; */
+.buzz { animation: shake 0.45s ease-out; }
+.buzz .board-grid { animation: glow 0.45s ease-in-out; }
+
+@keyframes arrive {
+  from { transform: translateY(-16px); opacity: 0; }
 }
 
-@keyframes rollGlow {
-  0% {
-    transform: scale(0.8) rotate(-120deg);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.1) rotate(15deg);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-.roll-glow {
-  animation: rollGlow 0.5s ease-out both;
+@keyframes hop {
+  40% { transform: translateY(-6px); }
 }
 
 @keyframes boardFlash {
-  0%, 100% { box-shadow: none; border-color: transparent; }
-  50% { box-shadow: 0 0 40px 10px #00ff88; border-color: #00ff88; transform: scale(1.1) }
-}
-.board-oomph {
-  animation: boardFlash 1s ease-in-out ;
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 40px 10px #00ff88; }
 }
 
-.play-container {
-    display: flex;
-    position: relative;
-    justify-content: space-between;
-    align-items: flex-start;
-    column-gap: 100px;
+.board-oomph {
+  animation: boardFlash 1s ease-in-out;
 }
 
 .game-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100vw;        /* Add this */
-    height: 100dvh;
-    text-align: center;
-    position: relative;
-    will-change: transform;
-    z-index: 1;
-    padding-top: 20px;
-  }
-  
-.title {
-    margin-bottom: 20px;
-    font-size: 24px;
-    font-weight: bold;
-  }
-
-.btns-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  column-gap: 15px;
-  padding-bottom: 15px;
-}
-
-button.new-game {
-  width: 10rem;
-  height: 4rem;
-}
-
-button.skip {
-  width: 7rem;
-  height: 4rem;
-}
-
-.board-wrapper, .board-container, .cell {
-    padding: 0;
-    margin: 0;
-  }
-  
-.board-wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  z-index: 1;
 }
 
-
-.board-container {
-  display: grid;
-  position: relative;
+.puzzle-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  grid-template-columns: repeat(4, 100px);
-  grid-template-rows: repeat(4, 100px);
-  gap: 2px;
+  gap: 12px;
+}
+
+.stage {
+  --glide: cubic-bezier(0.22, 0.8, 0.3, 1);
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden auto;
+}
+
+.stage-inner {
+  position: relative;
+  overflow: hidden;
+}
+
+.board-grid {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(4, var(--cell));
+  grid-template-rows: repeat(4, var(--cell));
+  /* The panel's edge sits outside the cells, so `left`/`top` still mean the first cell. */
+  box-sizing: content-box;
+  margin: -8px;
+  padding: 6px;
+  border: 2px solid var(--tile-line);
+  border-radius: calc(var(--cell) * 0.17 + 8px);
+  background-color: var(--board);
 }
 
 .cell {
-  width: 100px;
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: transparent;
-  outline: 2px solid black;
-  will-change: transform;
-  box-sizing: border-box;
+  position: relative;
+  margin: calc(var(--cell) * 0.05); /* a little smaller than a tile, so none shows around one */
+  border-radius: calc(var(--cell) * 0.17);
+  background-color: var(--space);
+  transition: background-color 0.18s;
 }
 
+.cell.target {
+  background-color: var(--target);
+}
 
-.piece-overlays {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-    pointer-events: none;
-  }
-  
-.tile {
-  position: fixed;
-  width: 100px;
-  height: 100px;
-  outline: 2px solid black;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 36px;
+/* Zero-size anchor at the tile's centre; only the drawn shape takes input. */
+.piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  touch-action: none;
+  transition: transform 0.28s var(--glide);
+}
+
+.piece.dragging {
+  z-index: 10;
+  transition: none;
+}
+
+.piece-pop {
+  animation: arrive 0.35s var(--glide) backwards;
+}
+
+.piece.finished .piece-pop {
+  animation: hop 0.6s ease-in-out;
+}
+
+.piece-body {
+  position: absolute;
+  transition: transform 0.25s var(--glide);
+}
+
+.piece-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+
+.piece.dragging .piece-pop {
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.18));
+}
+
+.piece-hit {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+  touch-action: none;
+  cursor: grab;
+}
+
+.piece.dragging .piece-hit { cursor: grabbing; }
+.piece.finished .piece-hit { pointer-events: none; }
+
+.piece-letter {
+  position: absolute;
+  font-size: calc(var(--cell) * 0.42);
+  line-height: 1;
   font-weight: bold;
+  color: var(--tile-line);
   text-transform: uppercase;
-
+  transition: transform 0.25s var(--glide);
   user-select: none;
-  -webkit-user-drag: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
+  -webkit-user-select: none;
 }
 
-  .highlighted {
-    outline-color: hsla(57, 100%, 47%, 0.8);
-    outline-width: 6px;
-    font-weight: bold;
-    z-index: 1003;
-  }
-
-  @media (max-width: 600px) {
-    .play-scale-wrapper {
-      transform: scale(0.6); /* or 0.6, tweak as needed */
-    }
-    .play-container {
-      display: flex;
-      flex-wrap: wrap;
-      row-gap: 35px;
-    }
-  
-    .game-container {
-      position: relative;
-      top: 0;
-      left: 0;
-      margin-top: -100px;
-    }
-
-    button.new-game {
-      font-size: 18px;
-      font-weight: 600;
-      height: 4rem;
-      width: 9rem;
-      padding-bottom: 10px;
-    }
-  }
+@media (prefers-reduced-motion: reduce) {
+  .piece, .piece-body, .piece-letter, .cell { transition-duration: 0.01s; }
+  .piece-pop, .piece.finished .piece-pop, .buzz { animation: none; }
+}

@@ -1,28 +1,22 @@
 // frontend/src/types.ts
 
-export interface GameProps {
-  playBoard: Map<string, string>;
-  playPieces: Pieces;
-  solutionBoard: Map<string, string>;
-  onModalChange: () => void;
-  newGame: (key: number) => void;
-}
-
-// Position on the board: (x, y)
+// Position on the board: (row, col)
 export type Pos = [number, number];
 
 // Board is a map of positions to characters
 export type Board = Map<string, string>; // Using string keys like "x,y" for simplicity
 
-export type Direction = 'Vertical' | 'Horizontal';
-export type Orientation = 'Standard' | 'EastSouth' | 'SouthEast' | 'EastNorth' | 'SouthWest';
+export type Rotation = 0 | 90 | 180 | 270;
 
-// The different possible piece types
-export type Piece =
-  | { type: "Dot" }
-  | { type: "Pair"; direction: Direction }
-  | { type: "Stack"; direction: Direction }
-  | { type: "Hook"; orientation: Orientation };
+// A single cell of a piece, relative to the piece's own anchor (0,0 = top-left
+// of its bounding box). The letter travels with its cell through rotation.
+export interface CellOffset {
+  dr: number;
+  dc: number;
+  letter: string;
+}
 
-// A list of pieces with their positions
-export type Pieces = Array<[Piece, Pos]>;
+export interface Piece {
+  id: string;
+  cells: CellOffset[];
+}

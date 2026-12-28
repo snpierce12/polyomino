@@ -1,100 +1,132 @@
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+}
 
-@keyframes fadeIn {
-    from {
-      opacity: 0;
-      backdrop-filter: blur(0px);
-    }
-    to {
-      opacity: 1;
-      backdrop-filter: blur(6px);
-    }
+@keyframes slideOut {
+  to { transform: translateX(100%); }
+}
+
+.modal-main {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden auto;
+  color: var(--ink);
+  background: var(--page);
+}
+
+.modal-main::backdrop {
+  background: transparent;
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+.slide-out {
+  animation: slideOut 0.3s ease-in forwards;
+}
+
+/* Same padding as the control bar, so the button sits where Help was. */
+.modal-bar {
+  justify-content: flex-end;
+  padding: 12px max(16px, calc((100% - 728px) / 2));
+}
+
+.modal-close {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 32px 20px 40px;
+  text-align: center;
+}
+
+.modal-body h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.modal-body p {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.win-logo {
+  width: 110px;
+  height: 110px;
+  margin: 8vh 0 24px;
+  border: 2px solid black;
+  border-radius: 10px;
+}
+
+.modal-body .play-again {
+  margin-top: 32px;
+  padding: 14px 32px;
+  font-size: 20px;
+}
+
+.demo {
+  position: relative;
+  width: 280px;
+  height: 150px;
+  margin: 28px 0 20px;
+}
+
+.demo .piece-hit {
+  pointer-events: none;
+}
+
+.tips {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 18px;
+  text-align: left;
+}
+
+.tips li + li {
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .modal-bar {
+    padding: 10px 12px;
   }
 
-  @keyframes slideInFromRight {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-  
-  @keyframes slideOutFromRight {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(100%);
-    }
+  .modal-body h2 {
+    font-size: 26px;
   }
 
-  .slide-out {
-    animation: slideOutFromRight 0.5s ease-out forwards;
+  .tips {
+    font-size: 16px;
   }
-  .slide-in {
-    animation: slideInFromRight 0.5s ease-out forwards;
-  }
+}
 
-
-  .modal-main {
-    position: fixed;
-    background: white;
-    width: 200%;
-    height: 100%;
-    z-index: 1004;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    
-    font-weight: bold;
-    font-size: 20px;
-    text-align: center;
-  }
-
-  .modal-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding-top: 5%;
-    font-size: 2rem;
-    font-weight: 1000;
-    position: relative;
-    background-color: white;
-  }
-  
-  .btn-container {
-    position: relative;
-    right: -15%;
-    /* padding: 10%; */
-  }
-
-  button.btn {
-    position: relative;
-    background: transparent;
-    left: 0;
-    border: none;
-    font-size: 1.2rem;
-    font-weight: bold;
-    cursor: pointer;
-    color: black;
-  }
-
-  .message {
-    font-weight: 500;
-    font-size: 24px;
-  }
-
-  @media (max-width: 600px) {
-    .modal-main {
-      width: 100vh;
-    }
-    
-    .modal-body {
-      transform: scale(0.7);
-      width: 50%;
-    }
-  }
+@media (prefers-reduced-motion: reduce) {
+  .slide-in, .slide-out { animation-duration: 0.01s; }
+}

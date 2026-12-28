@@ -1,0 +1,31 @@
+import React, { createContext, useContext, useEffect, useReducer, ReactNode } from 'react';
+import { gameReducer, initialState, GameState, GameAction } from './gameReducer';
+
+interface GameContextType {
+  state: GameState;
+  dispatch: React.Dispatch<GameAction>;
+}
+
+const GameContext = createContext<GameContextType | undefined>(undefined);
+
+export const GameProvider = ({ children }: { children: ReactNode }) => {
+  const [state, dispatch] = useReducer(gameReducer, initialState);
+
+  useEffect(() => {
+    dispatch({ type: 'NEW_PUZZLE', gameKey: initialState.gameKey });
+  }, []);
+
+  return (
+    <GameContext.Provider value={{ state, dispatch }}>
+      {children}
+    </GameContext.Provider>
+  );
+};
+
+export const useGame = () => {
+  const context = useContext(GameContext);
+  if (!context) {
+    throw new Error("useGame must be used within a GameProvider");
+  }
+  return context;
+};

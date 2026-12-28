@@ -1,4 +1,12 @@
 :root {
+  --page: #ffffff;
+  --teal: #b5eef1; /* start screen; a lighter version of the logo's aqua */
+  --board: #cdd0d7;
+  --space: #eceef2; /* empty board spaces */
+  --target: #a3a7b0; /* where a held tile will land */
+  --ink: #1d1f27;
+  --tile-line: #40444e; /* tile letters, tile borders and the board's border */
+
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -28,14 +36,18 @@ body {
   min-width: 320px;
   min-height: 100vh;
   height: 100%;
-  background-color: #cdfcff;
+  background-color: var(--page);
+}
+
+/* The start screen fills the window with colour. */
+body:has(.open-screen) {
+  background-color: var(--teal);
 }
 
 html, body {
-  touch-action: none;
   overscroll-behavior: none;
-  height: 80%;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 h1 {
@@ -44,28 +56,26 @@ h1 {
 }
 
 button {
-  border-radius: 40px;
-  border: 1px solid transparent;
+  border-radius: 14px;
+  border: none;
   padding: 0.6em 1.2em;
   font-size: 1.3em;
   cursor: pointer;
-  transition: border-color 0.25s;
-  font-weight: 500;
-  border-width: 0;
+  transition: background-color 0.2s;
+  font-weight: 700;
   color: white;
-  background-color: black;
+  background-color: var(--ink);
 }
 button:hover {
-  border-color: #646cff;
+  background-color: color-mix(in oklab, var(--ink), white 15%);
 }
-button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    color: #213547;
+    color: var(--ink);
     background-color: #ffffff;
   }
   a:hover {
@@ -75,7 +85,7 @@ button:focus-visible {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    color: #213547;
+    color: var(--ink);
     background-color: #ffffff;
   }
   a:hover {

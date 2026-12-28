@@ -45,16 +45,13 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  transform: scale(0.7);
-  transform-origin: top;
   max-width: 1200px;
-  max-height: 100%;
-  padding: 40px 10px 0 10px;
   position: relative;
-  overflow: visible;
 }
 
 .game-state {
+  width: 100vw;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -69,23 +66,15 @@
 button.play {
   width: 200px;
   height: 80px;
-  border-radius: 40px;
+  border-radius: 18px;
   font-size: 30px;
-  font-weight: 600;
-  border-width: 0;
-  color: white;
   padding: 0px;
-  background-color: black;
 }
 
 @media (max-width: 600px) {
   .open-screen {
     transform: scale(0.8);
     margin-top: -50px;
-  }
-
-  .home-container {
-    transform: scale(0.9);
   }
 }
 

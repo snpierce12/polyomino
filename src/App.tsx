@@ -3,24 +3,19 @@ import Home from './components/Home';
 import logo from './assets/polyomino.png';
 import Header from './components/Header';
 import './App.css';
-import { GameStateProvider } from './GameStateContext';
+import { GameProvider } from './GameContext';
 
 const App: React.FC = () => {
   const [started, setStarted] = useState(false);
-
-  function changeBackground () {
-    document.body.style.backgroundColor = 'white';
-  }
-  
 
   return (
     <div className="home-container">
       {started ? (
         <div className="game-state" >
-            <GameStateProvider>
+            <GameProvider>
               <Header />
               <Home />
-            </GameStateProvider>
+            </GameProvider>
           </div>
       ) : (
         <div className="open-screen" >
@@ -28,7 +23,7 @@ const App: React.FC = () => {
           <h1 className='name' >Polyomino</h1>
           <h3>Rearrange tiles so every row and column forms a word.</h3>
           <br />
-          <button className="play" onClick={() => { setStarted(true); changeBackground(); }}>Play</button>
+          <button className="play" onClick={() => setStarted(true)}>Play</button>
         </div>
       )}
     </div>
