@@ -1,13 +1,35 @@
 import React, { useState } from "react";
 import './static/Header.css';
 import { useGame } from "../GameContext";
+import { randomPuzzle } from "../mockData";
 import { isSolved } from "../gameReducer";
 import Modal from './Popup';
 import HelpDemo from './HelpDemo';
 
+// Remembers, in this browser only, that the instructions have been shown.
+// Storage can be blocked, in which case they just show again next time.
+const HELP_SEEN = 'polyomino-help-seen';
+
+const hasSeenHelp = (): boolean => {
+  try {
+    return localStorage.getItem(HELP_SEEN) !== null;
+  } catch {
+    return false;
+  }
+};
+
+const rememberHelp = () => {
+  try {
+    localStorage.setItem(HELP_SEEN, '1');
+  } catch {
+    // Nothing to do: see above.
+  }
+};
+
 const Header: React.FC = () => {
   const { state, dispatch } = useGame();
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(() => !hasSeenHelp());
+  const [intro, setIntro] = useState(showModal); // shown before the first puzzle
 
   const checkSolution = () => {
     if (isSolved(state.occupiedCells, state.solutionBoard)) {
@@ -18,7 +40,7 @@ const Header: React.FC = () => {
   };
 
   const startNewPuzzle = () => {
-    dispatch({ type: 'NEW_PUZZLE', gameKey: state.gameKey });
+    dispatch({ type: 'NEW_PUZZLE', gameKey: randomPuzzle(state.gameKey) });
   };
 
   return (
@@ -41,8 +63,17 @@ const Header: React.FC = () => {
       </div>
     </header>
       {showModal && (
-        <Modal label="How to play" onClose={() => setShowModal(false)}>
-          {() => (
+        <Modal
+          label="How to play"
+          closeLabel={intro ? 'Skip' : undefined}
+          instant={intro}
+          onClose={() => {
+            rememberHelp();
+            setShowModal(false);
+            setIntro(false);
+          }}
+        >
+          {close => (
             <>
               <h2>How to play</h2>
               <HelpDemo />
@@ -50,8 +81,10 @@ const Header: React.FC = () => {
                 <li>Arrange the tiles so every row and column spells a word.</li>
                 <li>Drag a tile to move it. Tap it to rotate.</li>
                 <li>Leave tiles anywhere in the open space while you think.</li>
+                <li>Stuck? Tap a bar beside the board, or an empty space, for a clue.</li>
                 <li>Press Check when the board is full.</li>
               </ul>
+              {intro && <button className="play-again" onClick={close}>Start puzzle</button>}
             </>
           )}
         </Modal>

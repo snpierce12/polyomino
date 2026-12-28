@@ -14,7 +14,7 @@ const MIN_CELL = 38;
 const MAX_SPREAD = 760; // px; keeps tiles near the board on wide screens
 const EDGE = 8;
 const GAP = 8;
-const BOARD_TOP = 24;
+const BOARD_TOP = 28; // leaves a strip above for picking a column
 const BOARD_MARGIN = 20; // includes the 8px panel edge around the cells
 
 export interface Point { x: number; y: number }
@@ -152,7 +152,8 @@ function rowsBelow(pieces: Piece[], width: number, height: number): StageLayout 
     const rows = toRows(pieces, cell, spread);
     const rowHeights = rows.map(row => Math.max(...row.map(p => clearance(p, cell))) * 2 + GAP);
     const needed = boardBottom + rowHeights.reduce((a, b) => a + b, 0);
-    if (needed > height && cell > MIN_CELL) continue;
+    const tooWide = cell * GRID_SIZE + 2 * BOARD_MARGIN > width;
+    if ((needed > height || tooWide) && cell > MIN_CELL) continue;
 
     const layout: StageLayout = {
       width,

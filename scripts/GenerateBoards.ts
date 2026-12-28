@@ -61,7 +61,19 @@ const raw = fs.readFileSync(inputPath, 'utf-8');
 const lines = raw.split('\n').filter(line => line.trim());
 const parsed: RawData[] = lines.map(line => JSON.parse(line));
 
-const boardsTsArray = parsed.map(({ pieces, playBoard, solutionBoard }, puzzleIndex) => {
+// Skip puzzles that use any word twice, which includes symmetric ones, where
+// every row repeats the matching column. data.json still has them.
+const hasRepeatedWord = ({ solutionBoard }: RawData): boolean => {
+  const line = [0, 1, 2, 3];
+  const words = line.flatMap(i => [
+    line.map(j => solutionBoard[`${i},${j}`]).join(''),
+    line.map(j => solutionBoard[`${j},${i}`]).join(''),
+  ]);
+  return new Set(words.map(word => word.toLowerCase())).size < words.length;
+};
+const kept = parsed.filter(puzzle => !hasRepeatedWord(puzzle));
+
+const boardsTsArray = kept.map(({ pieces, playBoard, solutionBoard }, puzzleIndex) => {
   const solutionBoardMap = `new Map([${Object.entries(solutionBoard)
     .map(([k, v]) => `['${k}', '${v}']`)
     .join(', ')}])`;
@@ -92,4 +104,4 @@ export const Boards: [Board, Piece[]][] = [
 `;
 
 fs.writeFileSync(outputPath, fileContent);
-console.log('boards.ts generated!');
+console.log(`boards.ts generated! ${kept.length} puzzles, ${parsed.length - kept.length} with repeated words skipped.`);

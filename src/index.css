@@ -4,6 +4,8 @@
   --board: #cdd0d7;
   --space: #eceef2; /* empty board spaces */
   --target: #a3a7b0; /* where a held tile will land */
+  --highlight: #ffecb3; /* chosen row or column */
+  --highlight-space: #fff8e3;
   --ink: #1d1f27;
   --tile-line: #40444e; /* tile letters, tile borders and the board's border */
 

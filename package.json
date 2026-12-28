@@ -9,6 +9,7 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
     "generate:boards": "tsx scripts/GenerateBoards.ts",
+    "clues:check": "tsx scripts/CheckClues.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

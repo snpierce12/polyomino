@@ -1,0 +1,126 @@
+.clue-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  height: 52px;
+  padding: 6px 8px 0;
+}
+
+/* Bare arrows, but with a comfortable area to tap. */
+.clue-bar button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--tile-line);
+  background: none;
+}
+
+.clue-bar button:hover {
+  color: black;
+}
+
+.clue-bar svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.clue {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.clue-prompt {
+  font-size: 15px;
+  color: #6a6e78;
+}
+
+/* Bars along the board's top and left edges. The tap area is much larger than
+   the bar that shows. */
+.board-grid .line-edge {
+  position: absolute;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.line-edge.row {
+  left: -28px;
+  width: 28px;
+  height: var(--cell);
+}
+
+.line-edge.col {
+  top: -24px;
+  width: var(--cell);
+  height: 24px;
+}
+
+.line-edge::before {
+  content: '';
+  position: absolute;
+  border-radius: 3px;
+  background: var(--board);
+  transition: background-color 0.18s;
+}
+
+.line-edge.row::before {
+  right: 8px;
+  top: 25%;
+  width: 6px;
+  height: 50%;
+}
+
+.line-edge.col::before {
+  bottom: 8px;
+  left: 25%;
+  width: 50%;
+  height: 6px;
+}
+
+.line-edge:hover::before {
+  background: var(--target);
+}
+
+.line-edge.chosen::before {
+  background: var(--tile-line);
+}
+
+/* Wraps the chosen line's four spaces evenly, following their corners. It sits
+   behind the tiles, so it still shows around placed ones. */
+.line-band {
+  position: absolute;
+  border-radius: calc(var(--cell) * 0.22);
+  background: var(--highlight);
+}
+
+.cell.in-line {
+  background-color: var(--highlight-space);
+}
+
+@media (max-width: 600px) {
+  .clue {
+    font-size: 16px;
+  }
+}

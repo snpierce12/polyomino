@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Modal from './Popup';
 import Game from './Game';
 import './static/Game.css';
+import { randomPuzzle } from '../mockData';
 import { useGame } from '../GameContext';
 import logo from '../assets/polyomino.png';
 
@@ -32,7 +33,7 @@ const Home: React.FC = () => {
               <button
                 className="play-again"
                 onClick={() => {
-                  dispatch({ type: 'NEW_PUZZLE', gameKey: state.gameKey });
+                  dispatch({ type: 'NEW_PUZZLE', gameKey: randomPuzzle(state.gameKey) });
                   close();
                 }}
               >

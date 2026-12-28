@@ -6,7 +6,16 @@ import { CellOffset } from '../types';
 
 const CELL = 60;
 const BOARD = { left: 10, top: 15 };
-const STEPS = 4; // rest, turn, drop in, hold
+
+// The loop: an upside-down tile is tapped twice to turn it, then dragged in.
+// `turns` only ever counts up, so the tile always spins the same way.
+const STEPS = [
+  { turns: 3, placed: false, caption: '' },
+  { turns: 4, placed: false, caption: 'Tap to rotate' },
+  { turns: 5, placed: false, caption: 'Tap to rotate' },
+  { turns: 5, placed: true, caption: 'Drag to place' },
+  { turns: 5, placed: true, caption: 'Every line spells a word' },
+];
 
 const tile = (id: string, cells: CellOffset[], turns: number): PieceState => ({
   piece: { id, cells },
@@ -15,19 +24,21 @@ const tile = (id: string, cells: CellOffset[], turns: number): PieceState => ({
   location: { kind: 'loose', at: null },
 });
 
-// A looping two-by-two puzzle, made from the real tiles: turn one, then place it.
+// A looping two-by-two puzzle, made from the real tiles.
 const HelpDemo: React.FC = () => {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => setTick(t => t + 1), 1100);
+    const interval = setInterval(() => setTick(t => t + 1), 1200);
     return () => clearInterval(interval);
   }, []);
 
-  const step = tick % STEPS;
-  // Always turn forwards: three more quarter turns bring it back to the start.
-  const turns = Math.floor(tick / STEPS) * 4 + (step > 0 ? 1 : 0);
-  const placed = step >= 2;
+  const step = tick % STEPS.length;
+  const { placed, caption } = STEPS[step];
+  const turns = Math.floor(tick / STEPS.length) * 4 + STEPS[step].turns;
+  const center = placed
+    ? { x: BOARD.left + CELL * 1.5, y: BOARD.top + CELL }
+    : { x: 215, y: BOARD.top + CELL };
   const shared = { dragging: false, finished: false, handlers: {} };
 
   return (
@@ -46,9 +57,14 @@ const HelpDemo: React.FC = () => {
         {...shared}
         index={1}
         pieceState={tile('demo-moving', [{ dr: 0, dc: 0, letter: 'T' }, { dr: 0, dc: 1, letter: 'O' }], turns)}
-        center={placed ? { x: BOARD.left + CELL * 1.5, y: BOARD.top + CELL } : { x: 215, y: BOARD.top + CELL }}
+        center={center}
         scale={placed ? 1 : LOOSE_SCALE}
       />
+      <div className="demo-finger" style={{ transform: `translate(${center.x}px, ${center.y}px)` }}>
+        {/* A new key restarts the press for every tap. */}
+        <div key={tick} className={step === 1 || step === 2 ? 'tap' : step === 3 ? 'hold' : ''} />
+      </div>
+      <div className="demo-caption">{caption}</div>
     </div>
   );
 };

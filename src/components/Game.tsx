@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import ClueBar from './ClueBar';
 import Stage from './Stage';
 import { useGame } from '../GameContext';
 import './static/Game.css';
@@ -14,6 +15,7 @@ const Game: React.FC = () => {
 
   return (
     <div className="puzzle-container">
+      <ClueBar />
       <Stage />
     </div>
   );

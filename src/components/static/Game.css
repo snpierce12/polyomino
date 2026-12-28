@@ -49,7 +49,6 @@
   flex: 1;
   min-height: 0;
   width: 100%;
-  gap: 12px;
 }
 
 .stage {
@@ -81,13 +80,14 @@
 
 .cell {
   position: relative;
+  cursor: pointer;
   margin: calc(var(--cell) * 0.05); /* a little smaller than a tile, so none shows around one */
   border-radius: calc(var(--cell) * 0.17);
   background-color: var(--space);
   transition: background-color 0.18s;
 }
 
-.cell.target {
+.board-grid .cell.target {
   background-color: var(--target);
 }
 

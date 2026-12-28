@@ -2,6 +2,7 @@ import { Board, Piece, Pos, Rotation } from './types';
 import { MockData } from './mockData';
 import { boundingSize, getAbsoluteCells, cellKey, rotateCells } from './pieceGeometry';
 import { GRID_SIZE } from './constants';
+import { jitter } from './looseLayout';
 
 export type GameStatus = 'idle' | 'playing' | 'finished';
 
@@ -20,11 +21,12 @@ export interface PieceState {
 
 export interface GameState {
   status: GameStatus;
-  gameKey: number;
+  gameKey: number; // index of the current puzzle; -1 before the first
   solutionBoard: Board;
   pieces: PieceState[];
   occupiedCells: Board;
   buzzing: boolean;
+  clueLine: number | null; // selected row or column, numbered as in clues.ts
 }
 
 export type GameAction =
@@ -33,7 +35,8 @@ export type GameAction =
   | { type: 'ROTATE_PIECE'; pieceId: string; pos?: Pos } // pos: where a board tile lands after turning
   | { type: 'WIN' }
   | { type: 'BUZZ_START' }
-  | { type: 'BUZZ_END' };
+  | { type: 'BUZZ_END' }
+  | { type: 'SELECT_CLUE'; line: number | null };
 
 export const rotationOf = (turns: number): Rotation => ((turns % 4) * 90) as Rotation;
 
@@ -112,29 +115,36 @@ export function nearestPlacement(
 
 export const initialState: GameState = {
   status: 'idle',
-  gameKey: 0,
+  gameKey: -1,
   solutionBoard: new Map(),
   pieces: [],
   occupiedCells: new Map(),
   buzzing: false,
+  clueLine: null,
 };
+
+// Tiles start at mixed angles. The angle comes from the tile's id, so a given
+// puzzle always starts the same way for everyone.
+export const startingTurns = (piece: Piece): number =>
+  piece.cells.length === 1 ? 0 : Math.floor(((jitter(piece.id + 'turn') + 1) / 2) * 4) % 4;
 
 function newPuzzleState(gameKey: number): GameState {
   const mockData = MockData(gameKey);
   const pieces: PieceState[] = mockData.mockPieces.map(piece => ({
     piece,
-    turns: 0,
-    rotation: 0,
+    turns: startingTurns(piece),
+    rotation: rotationOf(startingTurns(piece)),
     location: { kind: 'loose', at: null },
   }));
 
   return {
     status: 'playing',
-    gameKey: gameKey + 2,
+    gameKey,
     solutionBoard: mockData.mockSolutionBoard,
     pieces,
     occupiedCells: new Map(),
     buzzing: false,
+    clueLine: null,
   };
 }
 
@@ -161,6 +171,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, status: 'finished' };
     case 'BUZZ_START':
       return { ...state, buzzing: true };
+    case 'SELECT_CLUE':
+      return { ...state, clueLine: action.line };
     case 'BUZZ_END':
       return { ...state, buzzing: false };
     default:
